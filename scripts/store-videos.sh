@@ -14,7 +14,7 @@ mkdir -p "$work"
 wanted=("$@")
 font="/System/Library/Fonts/SFNS.ttf"
 
-for device in "iphone:iPhone 18 Pro Max:886:1920" "duo:iPhone Duo:886:1920" "ipad:iPad Pro 13-inch (M5):1200:1600"; do
+for device in "iphone:iPhone 17:886:1920" "duo:iPhone Duo:886:1920" "ipad:iPad Pro 13-inch (M5):1200:1600"; do
   IFS=: read -r prefix name width height <<< "$device"
   (( ! ${#wanted} || ${wanted[(Ie)$prefix]} )) || continue
   id=$(xcrun simctl list devices available -j | /usr/bin/python3 -c '
