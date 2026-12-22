@@ -11,12 +11,13 @@ and the project uses semantic versioning.
 
 ### Added
 
-- TeleCue for iPhone and iPad, including iPhone Duo. It has a script editor, a full-screen prompter with controls that fade while you read, and support for hardware keyboards and page turners. You can open scripts straight from Files.
+- TeleCue for iPhone and iPad, including iPhone Duo. It isn't in the App Store yet: for now, you can build it with Xcode. It has a script editor, a full-screen prompter with controls that fade while you read, and support for hardware keyboards and page turners. You can open scripts straight from Files.
 - Your script is saved as you type and restored when you reopen the app.
 - A line spacing control.
 - Mac: New, Save, Save As and Open Recent, opening scripts from Finder, and a Settings window.
 - Mac: the display stays awake while the prompter is open.
-- Mac: a sandboxed App Store version of the app, built from the Xcode project.
+- Mac: disk images (DMG) for Apple silicon and Intel, as well as the zips Homebrew uses.
+- Mac: a sandboxed version of the app for the App Store, built from the Xcode project. It isn't in the App Store yet.
 - VoiceOver names for every button.
 - Privacy policy, support page, and guides for contributing and reporting security problems.
 
