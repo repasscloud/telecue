@@ -7,10 +7,10 @@
 set -euo pipefail
 
 repo_dir=${0:A:h:h}
-options=()
+build_options=()
 case "${1:-}" in
   "") ;;
-  --create-profiles) options+=(-allowProvisioningUpdates) ;;
+  --create-profiles) build_options+=(-allowProvisioningUpdates) ;;
   *) sed -n '2,6p' "$0" >&2; exit 64 ;;
 esac
 
@@ -26,7 +26,7 @@ for app in "TeleCue:iOS" "TeleCueMac:macOS"; do
     -scheme "$scheme" \
     -destination "generic/platform=$platform" \
     -archivePath "$archives/TeleCue $platform $stamp.xcarchive" \
-    "${options[@]}"
+    "${build_options[@]}"
 done
 
 print "Done. Open Xcode's Organizer to validate and upload."
