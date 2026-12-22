@@ -64,7 +64,7 @@ No account, no ads and no tracking. Your scripts stay on your device.
 - Privacy policy URL: <https://github.com/repasscloud/telecue/blob/main/docs/PRIVACY.md>
 - App privacy: Data Not Collected
 - Encryption: none (already declared in both apps)
-- Copyright: 2026 RePass Cloud Pty Limited (check this against the name in the apps, Danijel-James Wynyard)
+- Copyright: 2026 RePass Cloud Pty Ltd
 
 ## Notes for App Review
 
