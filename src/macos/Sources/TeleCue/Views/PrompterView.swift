@@ -54,46 +54,47 @@ struct PrompterView: View {
     }
 
     private var controls: some View {
-        HStack(spacing: 8) {
-            Button {
+        HStack(spacing: 2) {
+            PrompterButton(
+                model.isPlaying ? "Pause" : "Play",
+                systemImage: model.isPlaying ? "pause.fill" : "play.fill",
+                shortcut: "Space"
+            ) {
                 model.togglePlayback()
-            } label: {
-                Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
             }
-            .help(model.isPlaying ? "Pause (Space)" : "Play (Space)")
 
-            Button {
+            PrompterButton("Restart", systemImage: "backward.end.fill", shortcut: "R") {
                 model.restart()
-            } label: {
-                Image(systemName: "backward.end.fill")
             }
-            .help("Restart (R)")
 
             Text("\(model.settings.wordsPerMinute) WPM")
                 .font(.caption.monospacedDigit())
                 .frame(minWidth: 62)
+                .accessibilityLabel("\(model.settings.wordsPerMinute) words per minute")
 
-            Button {
+            PrompterButton("Decrease font size", systemImage: "textformat.size.smaller", shortcut: "Command-minus") {
                 model.adjustFontSize(by: -2)
-            } label: {
-                Image(systemName: "textformat.size.smaller")
             }
-            .help("Decrease font size (Command-minus)")
 
-            Button {
+            PrompterButton("Increase font size", systemImage: "textformat.size.larger", shortcut: "Command-plus") {
                 model.adjustFontSize(by: 2)
-            } label: {
-                Image(systemName: "textformat.size.larger")
             }
-            .help("Increase font size (Command-plus)")
 
-            Button {
-                model.toggleFocus()
-            } label: {
-                Image(systemName: model.settings.focusEnabled ? "scope" : "scope")
-                    .symbolVariant(model.settings.focusEnabled ? .fill : .none)
+            PrompterButton("Decrease line spacing", systemImage: "arrow.down.and.line.horizontal.and.arrow.up") {
+                model.adjustLineSpacing(by: -2)
             }
-            .help("Toggle focus guide")
+
+            PrompterButton("Increase line spacing", systemImage: "arrow.up.and.line.horizontal.and.arrow.down") {
+                model.adjustLineSpacing(by: 2)
+            }
+
+            PrompterButton(
+                model.settings.focusEnabled ? "Hide focus guide" : "Show focus guide",
+                systemImage: "scope",
+                isOn: model.settings.focusEnabled
+            ) {
+                model.toggleFocus()
+            }
 
             if model.settings.focusEnabled {
                 Slider(
@@ -103,40 +104,75 @@ struct PrompterView: View {
                     ),
                     in: 0.2...0.8
                 )
-                .frame(width: 90)
+                .controlSize(.small)
+                .tint(TeleCueTheme.accent)
+                .frame(width: 80)
                 .help("Focus position")
+                .accessibilityLabel("Focus position")
             }
 
-            Button {
+            PrompterButton(
+                model.settings.mirrorEnabled ? "Disable mirror" : "Enable mirror",
+                systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right",
+                shortcut: "M",
+                isOn: model.settings.mirrorEnabled
+            ) {
                 model.toggleMirror()
-            } label: {
-                Image(systemName: "arrow.left.and.right.righttriangle.left.righttriangle.right")
-                    .symbolVariant(model.settings.mirrorEnabled ? .fill : .none)
             }
-            .help("Toggle mirror mode (M)")
 
-            Button {
+            PrompterButton(
+                model.settings.borderlessPresentation ? "Leave presentation mode" : "Enter presentation mode",
+                systemImage: model.settings.borderlessPresentation
+                    ? "arrow.down.right.and.arrow.up.left"
+                    : "arrow.up.left.and.arrow.down.right",
+                shortcut: "F"
+            ) {
                 PrompterWindowController.shared.togglePresentation(model: model)
-            } label: {
-                Image(systemName: model.settings.borderlessPresentation
-                      ? "arrow.down.right.and.arrow.up.left"
-                      : "arrow.up.left.and.arrow.down.right")
             }
-            .help("Toggle presentation mode (F)")
 
-            Button {
+            PrompterButton("Close prompter", systemImage: "xmark") {
                 PrompterWindowController.shared.close()
-            } label: {
-                Image(systemName: "xmark")
             }
-            .help("Close prompter")
         }
-        .buttonStyle(.plain)
         .foregroundStyle(.white)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
         .background(.black.opacity(0.78), in: Capsule())
         .overlay(Capsule().stroke(.white.opacity(0.15)))
-        .padding(12)
+        .padding(8)
+    }
+}
+
+private struct PrompterButton: View {
+    let title: String
+    let systemImage: String
+    var shortcut: String?
+    var isOn = false
+    let action: () -> Void
+
+    init(
+        _ title: String,
+        systemImage: String,
+        shortcut: String? = nil,
+        isOn: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.systemImage = systemImage
+        self.shortcut = shortcut
+        self.isOn = isOn
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .foregroundStyle(isOn ? TeleCueTheme.accent : .white)
+                .frame(width: 26, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(shortcut.map { "\(title) (\($0))" } ?? title)
+        .accessibilityLabel(title)
     }
 }

@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		7E1C0000000000000000001C /* TeleCueCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E1C0000000000000000001B /* TeleCueCore */; };
+		7E1C00000000000000000040 /* TeleCueCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E1C00000000000000000041 /* TeleCueCore */; };
+		7E1C00000000000000000042 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7E1C00000000000000000043 /* AppIcon.icns */; };
+		7E1C00000000000000000044 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7E1C00000000000000000045 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,6 +35,12 @@
 		7E1C00000000000000000007 /* TeleCue.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TeleCue.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E1C00000000000000000008 /* TeleCueTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TeleCueTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E1C0000000000000000002B /* TeleCueUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TeleCueUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E1C00000000000000000043 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		7E1C00000000000000000045 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7E1C00000000000000000046 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7E1C00000000000000000047 /* TeleCue.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TeleCue.entitlements; sourceTree = "<group>"; };
+		7E1C00000000000000000048 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Version.xcconfig; path = ../../Config/Version.xcconfig; sourceTree = "<group>"; };
+		7E1C00000000000000000049 /* TeleCue.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TeleCue.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -48,6 +57,12 @@
 		7E1C0000000000000000002A /* TeleCueUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TeleCueUITests;
+			sourceTree = "<group>";
+		};
+		7E1C0000000000000000004A /* TeleCue */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = TeleCueMac;
+			path = ../macos/Sources/TeleCue;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +90,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E1C0000000000000000004B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E1C00000000000000000040 /* TeleCueCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -85,6 +108,9 @@
 				7E1C00000000000000000004 /* TeleCue */,
 				7E1C00000000000000000005 /* TeleCueTests */,
 				7E1C0000000000000000002A /* TeleCueUITests */,
+				7E1C0000000000000000004A /* TeleCueMac */,
+				7E1C0000000000000000004E /* TeleCueMac Resources */,
+				7E1C00000000000000000048 /* Version.xcconfig */,
 				7E1C00000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -94,9 +120,22 @@
 			children = (
 				7E1C00000000000000000007 /* TeleCue.app */,
 				7E1C00000000000000000008 /* TeleCueTests.xctest */,
+				7E1C00000000000000000049 /* TeleCue.app */,
 				7E1C0000000000000000002B /* TeleCueUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		7E1C0000000000000000004E /* TeleCueMac Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7E1C00000000000000000043 /* AppIcon.icns */,
+				7E1C00000000000000000046 /* Info.plist */,
+				7E1C00000000000000000045 /* PrivacyInfo.xcprivacy */,
+				7E1C00000000000000000047 /* TeleCue.entitlements */,
+			);
+			name = "TeleCueMac Resources";
+			path = ../macos/Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -171,6 +210,29 @@
 			productReference = 7E1C0000000000000000002B /* TeleCueUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		7E1C0000000000000000004F /* TeleCueMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E1C00000000000000000050 /* Build configuration list for PBXNativeTarget "TeleCueMac" */;
+			buildPhases = (
+				7E1C0000000000000000004D /* Sources */,
+				7E1C0000000000000000004B /* Frameworks */,
+				7E1C0000000000000000004C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E1C0000000000000000004A /* TeleCueMac */,
+			);
+			name = TeleCueMac;
+			packageProductDependencies = (
+				7E1C00000000000000000041 /* TeleCueCore */,
+			);
+			productName = TeleCueMac;
+			productReference = 7E1C00000000000000000049 /* TeleCue.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -213,6 +275,7 @@
 			targets = (
 				7E1C00000000000000000010 /* TeleCueiOS */,
 				7E1C00000000000000000011 /* TeleCueTests */,
+				7E1C0000000000000000004F /* TeleCueMac */,
 				7E1C00000000000000000029 /* TeleCueUITests */,
 			);
 		};
@@ -240,6 +303,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E1C0000000000000000004C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E1C00000000000000000042 /* AppIcon.icns in Resources */,
+				7E1C00000000000000000044 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -264,6 +336,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E1C0000000000000000004D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -282,6 +361,7 @@
 /* Begin XCBuildConfiguration section */
 		7E1C00000000000000000023 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7E1C00000000000000000048 /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -291,6 +371,7 @@
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				COPY_PHASE_STRIP = NO;
+				DEVELOPMENT_TEAM = S4B6L5VAFG;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -317,6 +398,7 @@
 		};
 		7E1C00000000000000000024 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7E1C00000000000000000048 /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -326,6 +408,7 @@
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				COPY_PHASE_STRIP = NO;
+				DEVELOPMENT_TEAM = S4B6L5VAFG;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -348,13 +431,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "TeleCue-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = TeleCue;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Danijel-James Wynyard. All rights reserved.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 RePass Cloud Pty Ltd. MIT License.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -364,7 +446,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCue;
 				PRODUCT_MODULE_NAME = TeleCueiOS;
 				PRODUCT_NAME = TeleCue;
@@ -382,13 +463,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "TeleCue-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = TeleCue;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Danijel-James Wynyard. All rights reserved.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 RePass Cloud Pty Ltd. MIT License.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -398,7 +478,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCue;
 				PRODUCT_MODULE_NAME = TeleCueiOS;
 				PRODUCT_NAME = TeleCue;
@@ -416,9 +495,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCueTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -433,9 +510,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCueTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -449,9 +524,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCueUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -465,15 +538,53 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCueUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = TeleCueiOS;
+			};
+			name = Release;
+		};
+		7E1C00000000000000000051 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../macos/Resources/TeleCue.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = ../macos/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCue;
+				PRODUCT_MODULE_NAME = TeleCueMac;
+				PRODUCT_NAME = TeleCue;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		7E1C00000000000000000052 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ../macos/Resources/TeleCue.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = ../macos/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.repasscloud.TeleCue;
+				PRODUCT_MODULE_NAME = TeleCueMac;
+				PRODUCT_NAME = TeleCue;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
 			};
 			name = Release;
 		};
@@ -516,6 +627,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		7E1C00000000000000000050 /* Build configuration list for PBXNativeTarget "TeleCueMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1C00000000000000000051 /* Debug */,
+				7E1C00000000000000000052 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -527,6 +647,11 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		7E1C0000000000000000001B /* TeleCueCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E1C0000000000000000001A /* XCLocalSwiftPackageReference "../macos" */;
+			productName = TeleCueCore;
+		};
+		7E1C00000000000000000041 /* TeleCueCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7E1C0000000000000000001A /* XCLocalSwiftPackageReference "../macos" */;
 			productName = TeleCueCore;

@@ -17,12 +17,12 @@ public struct ScriptStatusView: View {
             .foregroundStyle(.secondary)
             .monospacedDigit()
             .accessibilityLabel(
-                "\(wordCount) words, approximately \(duration) at \(wordsPerMinute) words per minute"
+                "\(wordCount) words, about \(duration) at \(wordsPerMinute) words per minute"
             )
     }
 
     private var statusText: String {
-        "\(wordCount) \(wordCount == 1 ? "word" : "words") · approximately \(duration) at \(wordsPerMinute) WPM"
+        "\(wordCount) \(wordCount == 1 ? "word" : "words") · about \(duration) at \(wordsPerMinute) WPM"
     }
 }
 

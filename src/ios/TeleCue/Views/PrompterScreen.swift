@@ -6,6 +6,7 @@ struct PrompterScreen: View {
     @Bindable var model: TeleCueModel
     @Environment(\.dismiss) private var dismiss
     @State private var controlsVisible = true
+    @State private var showsTextOptions = false
     @State private var hideControlsTask: Task<Void, Never>?
     @FocusState private var keyboardFocused: Bool
 
@@ -65,6 +66,14 @@ struct PrompterScreen: View {
                 showControls()
             }
         }
+        .onChange(of: showsTextOptions) { _, isShown in
+            if !isShown {
+                keyboardFocused = true
+                if model.isPlaying {
+                    scheduleControlsHide()
+                }
+            }
+        }
         .onAppear {
             // A teleprompter must never dim or lock mid-take.
             UIApplication.shared.isIdleTimerDisabled = true
@@ -88,12 +97,13 @@ struct PrompterScreen: View {
 
                 Spacer()
 
-                ControlButton("Decrease font size", systemImage: "textformat.size.smaller") {
-                    model.adjustFontSize(by: -2)
+                ControlButton("Text options", systemImage: "textformat.size", isOn: showsTextOptions) {
+                    showsTextOptions = true
                 }
-
-                ControlButton("Increase font size", systemImage: "textformat.size.larger") {
-                    model.adjustFontSize(by: 2)
+                .popover(isPresented: $showsTextOptions) {
+                    TextOptions(model: model)
+                        .presentationCompactAdaptation(.popover)
+                        .preferredColorScheme(.dark)
                 }
 
                 ControlButton(
@@ -130,7 +140,7 @@ struct PrompterScreen: View {
                 } maximumValueLabel: {
                     Image(systemName: "arrow.down.to.line")
                 }
-                .tint(Color(red: 0.20, green: 0.76, blue: 0.92))
+                .tint(TeleCueTheme.accent)
                 .frame(maxWidth: 360)
                 .controlBar()
             }
@@ -200,7 +210,7 @@ struct PrompterScreen: View {
         hideControlsTask?.cancel()
         hideControlsTask = Task {
             try? await Task.sleep(for: .seconds(2.5))
-            guard !Task.isCancelled, model.isPlaying else { return }
+            guard !Task.isCancelled, model.isPlaying, !showsTextOptions else { return }
             withAnimation(.easeOut(duration: 0.3)) {
                 controlsVisible = false
             }
@@ -230,6 +240,30 @@ struct PrompterScreen: View {
     }
 }
 
+private struct TextOptions: View {
+    @Bindable var model: TeleCueModel
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Stepper(
+                "Text size: \(Int(model.settings.fontSize))",
+                value: Binding(get: { model.settings.fontSize }, set: { model.setFontSize($0) }),
+                in: 24...96,
+                step: 2
+            )
+            Stepper(
+                "Line spacing: \(Int(model.settings.lineSpacing))",
+                value: Binding(get: { model.settings.lineSpacing }, set: { model.setLineSpacing($0) }),
+                in: 2...24,
+                step: 2
+            )
+        }
+        .monospacedDigit()
+        .padding(20)
+        .frame(minWidth: 270)
+    }
+}
+
 private struct ControlButton: View {
     let title: String
     let systemImage: String
@@ -255,7 +289,8 @@ private struct ControlButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .symbolVariant(isOn ? .fill : .none)
-                .font(prominent ? .title2 : .body)
+                .font(.system(size: prominent ? 22 : 17))
+                .foregroundStyle(isOn ? TeleCueTheme.accent : .white)
                 .frame(width: prominent ? 56 : 44, height: 44)
                 .background {
                     if prominent || isOn {

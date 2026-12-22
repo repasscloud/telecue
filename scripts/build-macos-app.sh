@@ -1,218 +1,103 @@
 #!/bin/zsh
+# Builds TeleCue.app for the Mac outside Xcode, for local use and GitHub releases.
 set -euo pipefail
 
-script_dir=${0:A:h}
-repo_dir=${script_dir:h}
+repo_dir=${0:A:h:h}
 package_dir="$repo_dir/src/macos"
-plist_path="$package_dir/Resources/Info.plist"
+version_file="$repo_dir/Config/Version.xcconfig"
 
 configuration="release"
-bump_level=""
-no_bump=false
-typeset -a archs
+bump=""
+typeset -aU archs
 
 usage() {
-  print -u2 "Usage: $0 [debug|release] [--major|--minor|--revision|--no-bump] [--arch=arm64|x86_64|universal]..."
+  print -u2 "Usage: $0 [debug|release] [--major|--minor|--revision|--build] [--arch=arm64|x86_64|universal]..."
+  print -u2 "  --major, --minor, --revision  raise the version (and the build number) first"
+  print -u2 "  --build                       raise only the build number first"
   exit 64
-}
-
-# Maps a Swift/uname arch name to its Rust-style target triple, used for
-# per-arch build output directories and (by callers, e.g. CI) archive names.
-arch_to_triple() {
-  case "$1" in
-    arm64) print "aarch64-apple-darwin" ;;
-    x86_64) print "x86_64-apple-darwin" ;;
-    *)
-      print -u2 "Unknown architecture: $1"
-      exit 65
-      ;;
-  esac
 }
 
 for arg in "$@"; do
   case "$arg" in
-    debug|release)
-      configuration="$arg"
+    debug|release) configuration="$arg" ;;
+    --major|--minor|--revision|--build)
+      [[ -z "$bump" ]] || usage
+      bump="${arg#--}"
       ;;
-
-    --major|--minor|--revision)
-      if [[ -n "$bump_level" || "$no_bump" == true ]]; then
-        usage
-      fi
-
-      bump_level="${arg#--}"
-      ;;
-
-    --no-bump)
-      if [[ -n "$bump_level" ]]; then
-        usage
-      fi
-
-      no_bump=true
-      ;;
-
-    --arch=*)
-      arch_value="${arg#--arch=}"
-      case "$arch_value" in
-        arm64|x86_64)
-          archs+=("$arch_value")
-          ;;
-        universal)
-          archs+=(arm64 x86_64)
-          ;;
-        *)
-          usage
-          ;;
-      esac
-      ;;
-
-    *)
-      usage
-      ;;
+    --arch=arm64|--arch=x86_64) archs+=("${arg#--arch=}") ;;
+    --arch=universal) archs+=(arm64 x86_64) ;;
+    *) usage ;;
   esac
 done
 
-# No --arch passed: build for whatever CPU this machine actually has.
-if (( ${#archs[@]} == 0 )); then
-  case "$(uname -m)" in
-    arm64)
-      archs=(arm64)
-      ;;
-    x86_64)
-      archs=(x86_64)
-      ;;
-    *)
-      print -u2 "Unsupported host architecture: $(uname -m)"
-      exit 65
-      ;;
-  esac
+(( ${#archs} )) || archs=("$(uname -m)")
+
+setting() {
+  sed -n "s/^$1 = //p" "$version_file"
+}
+
+version=$(setting MARKETING_VERSION)
+build_number=$(setting CURRENT_PROJECT_VERSION)
+
+if [[ ! "$version" =~ '^[0-9]+\.[0-9]+\.[0-9]+$' || ! "$build_number" =~ '^[0-9]+$' ]]; then
+  print -u2 "Unexpected version in $version_file: '$version' ($build_number)"
+  exit 65
 fi
 
-# De-duplicate while preserving order (e.g. --arch=arm64 --arch=universal).
-typeset -a unique_archs
-for a in "${archs[@]}"; do
-  if (( ! ${unique_archs[(Ie)$a]} )); then
-    unique_archs+=("$a")
-  fi
-done
-archs=("${unique_archs[@]}")
-
-version_string=$(plutil -extract CFBundleShortVersionString raw "$plist_path")
-build_number=$(plutil -extract CFBundleVersion raw "$plist_path")
-
-new_version_string="$version_string"
-new_build_number="$build_number"
-
-if [[ "$no_bump" != true ]]; then
-  if [[ -n "$bump_level" ]]; then
-    version_parts=(${(s:.:)version_string})
-
-    if (( ${#version_parts[@]} != 3 )); then
-      print -u2 "Invalid CFBundleShortVersionString: $version_string"
-      exit 65
-    fi
-
-    major=${version_parts[1]}
-    minor=${version_parts[2]}
-    revision=${version_parts[3]}
-
-    case "$bump_level" in
-      major)
-        (( major += 1 ))
-        minor=0
-        revision=0
-        ;;
-      minor)
-        (( minor += 1 ))
-        revision=0
-        ;;
-      revision)
-        (( revision += 1 ))
-        ;;
-    esac
-
-    new_version_string="${major}.${minor}.${revision}"
-    new_build_number=1
-  else
-    new_build_number=$(( build_number + 1 ))
-  fi
-
+if [[ -n "$bump" ]]; then
+  parts=(${(s:.:)version})
+  case "$bump" in
+    major) version="$(( parts[1] + 1 )).0.0" ;;
+    minor) version="${parts[1]}.$(( parts[2] + 1 )).0" ;;
+    revision) version="${parts[1]}.${parts[2]}.$(( parts[3] + 1 ))" ;;
+  esac
+  # The Mac App Store needs build numbers that only ever go up, so never reset this.
+  (( build_number += 1 ))
   sed -i '' \
-    -e "/<key>CFBundleShortVersionString<\/key>/{n;s#<string>.*</string>#<string>${new_version_string}</string>#;}" \
-    -e "/<key>CFBundleVersion<\/key>/{n;s#<string>.*</string>#<string>${new_build_number}</string>#;}" \
-    "$plist_path"
+    -e "s/^MARKETING_VERSION = .*/MARKETING_VERSION = $version/" \
+    -e "s/^CURRENT_PROJECT_VERSION = .*/CURRENT_PROJECT_VERSION = $build_number/" \
+    "$version_file"
 fi
 
-print "Version: $new_version_string ($new_build_number)"
+print "TeleCue $version ($build_number)"
 
-typeset -a app_paths
+# "-" is an ad-hoc signature, which is enough to run the app on this Mac.
+identity="${TELECUE_CODESIGN_IDENTITY:--}"
+bundle_id="${TELECUE_BUNDLE_ID:-com.repasscloud.TeleCue}"
+sign_options=(--force --sign "$identity")
+if [[ "$identity" != "-" ]]; then
+  sign_options+=(--options runtime --timestamp)
+fi
 
-for target_arch in "${archs[@]}"; do
-  triple=$(arch_to_triple "$target_arch")
+for arch in "${archs[@]}"; do
+  case "$arch" in
+    arm64) triple="aarch64-apple-darwin" ;;
+    x86_64) triple="x86_64-apple-darwin" ;;
+    *) print -u2 "Unsupported architecture: $arch"; exit 65 ;;
+  esac
 
-  print "Building $target_arch ($triple, $configuration)..."
+  print "Building $arch ($configuration)..."
+  build=(swift build --package-path "$package_dir" -c "$configuration" --arch "$arch")
+  "${build[@]}"
+  binary_dir=$("${build[@]}" --show-bin-path)
 
-  swift build \
-    --package-path "$package_dir" \
-    -c "$configuration" \
-    --arch "$target_arch"
+  app="$package_dir/build/$triple/TeleCue.app"
+  rm -rf "$app"
+  mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+  cp "$binary_dir/TeleCue" "$app/Contents/MacOS/TeleCue"
+  cp "$package_dir/Resources/AppIcon.icns" "$package_dir/Resources/PrivacyInfo.xcprivacy" "$app/Contents/Resources/"
+  sed \
+    -e "s/\$(MARKETING_VERSION)/$version/" \
+    -e "s/\$(CURRENT_PROJECT_VERSION)/$build_number/" \
+    -e "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$bundle_id/" \
+    "$package_dir/Resources/Info.plist" > "$app/Contents/Info.plist"
+  if grep -q '\$(' "$app/Contents/Info.plist"; then
+    print -u2 "Info.plist still has unfilled build settings"
+    exit 65
+  fi
 
-  binary_path=$(swift build \
-    --package-path "$package_dir" \
-    -c "$configuration" \
-    --arch "$target_arch" \
-    --show-bin-path)
-
-  app_dir="$package_dir/build/$triple/TeleCue.app"
-  contents_dir="$app_dir/Contents"
-
-  rm -rf "$app_dir"
-
-  mkdir -p \
-    "$contents_dir/MacOS" \
-    "$contents_dir/Resources"
-
-  cp \
-    "$binary_path/TeleCue" \
-    "$contents_dir/MacOS/TeleCue"
-
-  cp \
-    "$plist_path" \
-    "$contents_dir/Info.plist"
-
-  cp \
-    "$package_dir/Resources/AppIcon.icns" \
-    "$contents_dir/Resources/AppIcon.icns"
-
-  chmod +x "$contents_dir/MacOS/TeleCue"
-
-  # Re-sign the COMPLETE bundle. The executable carries a stale ad-hoc
-  # linker signature from `swift build` that covers only the raw Mach-O;
-  # it does not seal Info.plist or Resources once they're copied in
-  # afterward, which Gatekeeper rejects as damaged. Signing here, after
-  # the bundle is fully assembled, binds Info.plist and seals resources.
-  codesign_identity="${TELECUE_CODESIGN_IDENTITY:--}"
-
-  codesign \
-    --force \
-    --deep \
-    --sign "$codesign_identity" \
-    "$app_dir"
-
-  codesign \
-    --verify \
-    --deep \
-    --strict \
-    --verbose=4 \
-    "$app_dir"
-
-  app_paths+=("$app_dir")
+  # Sign last: the signature must cover the finished bundle, or macOS calls the app damaged.
+  codesign "${sign_options[@]}" "$app"
+  codesign --verify --deep --strict "$app"
+  print "$app"
 done
-
-for app_dir in "${app_paths[@]}"; do
-  print "$app_dir"
-done
-
-git add "${repo_dir}/src/macos/Resources/Info.plist"
-git commit -m 'Update Info.plist'
-echo "Updated Info.plist added to git."

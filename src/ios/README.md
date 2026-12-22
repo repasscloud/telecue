@@ -1,26 +1,22 @@
 # TeleCue for iPhone and iPad
 
-A prototype iOS and iPadOS app built on the shared `TeleCueCore` library in
+An iOS and iPadOS app built on the shared `TeleCueCore` library in
 [`src/macos`](../macos), which also powers the macOS app. The prompter engine,
 settings, Markdown handling, and word counts are identical on both platforms;
 this directory contains only the iOS shell.
 
 ## Status
 
-Prototype. It builds for the iOS Simulator and passes its unit and UI tests, but
-it has not yet been signed for a device or submitted to the App Store.
+Ready for testing on real devices, and not yet in the App Store. Its tests pass in the iPhone, iPhone Duo and iPad
+simulators.
 
-What works:
-
-- Write or paste a script, or open a UTF-8 `.txt`, `.md`, or `.markdown` file
-  from Files.
-- Live word count and reading-time estimate, with pace from 80–250 WPM.
-- A full-screen prompter with smooth WPM-paced scrolling, a focus guide with an
-  adjustable position, font size controls, and mirror mode for teleprompter glass.
+- Write or paste a script, or open a UTF-8 `.txt`, `.md` or `.markdown` file from the app or straight from Files.
+- The script is kept between launches. Changes stay in TeleCue; the original file isn't changed.
+- Live word count and reading time, at 80–250 WPM.
+- A full-screen prompter with a focus guide, text size, line spacing and mirror mode.
 - Tap the script to show or hide the controls. They fade out once playback starts.
 - Drag to reposition the script while it is paused or playing.
 - The screen stays awake while the prompter is open.
-- Portrait and landscape on iPhone, and every orientation on iPad.
 
 Hardware keyboards and Bluetooth page-turner remotes work in the prompter:
 
@@ -47,15 +43,15 @@ xcodebuild -project src/ios/TeleCue.xcodeproj -scheme TeleCue \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-To run on a physical device, select your team under Signing & Capabilities for
-the `TeleCueiOS` target.
+To run on your own device, choose the `TeleCue` scheme and your device in Xcode. If you aren't on the RePass Cloud team,
+change the team and bundle identifier under Signing & Capabilities first.
 
 ## Layout
 
 ```text
 src/ios/
-├── TeleCue.xcodeproj/       app, unit-test, and UI-test targets (folder-synced groups)
-├── TeleCue-Info.plist       Markdown file-type declaration, merged with generated keys
+├── TeleCue.xcodeproj/       iOS app and tests, plus the Mac App Store app (TeleCueMac)
+├── TeleCue-Info.plist       supported file types, merged with generated keys
 ├── TeleCue/                 SwiftUI app: editor, prompter, UITextView bridge, assets
 ├── TeleCueTests/            UIKit layout and scroll tests for the prompter text view
 └── TeleCueUITests/          end-to-end flow: write, prompt, play, mirror, close
@@ -64,10 +60,3 @@ src/ios/
 The app target is named `TeleCueiOS` (module `TeleCueiOS`) so it doesn't clash
 with the macOS `TeleCue` executable in the shared package. It still builds
 `TeleCue.app` and appears as "TeleCue" on the Home Screen.
-
-## Not yet done
-
-- An external display mode, where an iPad drives a separate monitor or
-  teleprompter screen.
-- Opening scripts directly from Files ("Open in TeleCue") and a document browser.
-- App Store signing, privacy manifest, and release automation.

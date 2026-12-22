@@ -6,15 +6,16 @@ struct EditorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
-            Divider()
             editor
             Divider()
             footer
         }
         .background(Color(nsColor: .windowBackgroundColor))
+        .navigationTitle(model.scriptName)
+        .navigationSubtitle(model.hasUnsavedChanges ? "Edited" : "")
+        .toolbar { toolbar }
         .alert(
-            "Couldn’t open script",
+            model.alertTitle,
             isPresented: Binding(
                 get: { model.alertMessage != nil },
                 set: { if !$0 { model.dismissAlert() } }
@@ -24,51 +25,35 @@ struct EditorView: View {
                 model.dismissAlert()
             }
         } message: {
-            Text(model.alertMessage ?? "The file could not be opened.")
+            Text(model.alertMessage ?? "")
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("TeleCue")
-                    .font(.system(.title2, design: .rounded, weight: .semibold))
-                Text("Write at your pace. Read to the lens.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItemGroup {
+            Button("Open", systemImage: "doc") {
+                ScriptFileCommands.open(for: model)
             }
-
-            Spacer()
-
-            Button("Open…", systemImage: "doc") {
-                ScriptOpenPanel.present(for: model)
-            }
+            .help("Open a script")
 
             Button("Clear", systemImage: "trash") {
-                model.clearScript()
+                ScriptFileCommands.newScript(for: model)
             }
+            .help("Clear the script")
             .disabled(model.script.isEmpty)
+        }
 
-            Divider()
-                .frame(height: 28)
-
-            WPMControl(model: model)
-
-            Button {
-                model.togglePlayback()
-            } label: {
-                Label(
-                    model.isPlaying ? "Pause" : "Play",
-                    systemImage: model.isPlaying ? "pause.fill" : "play.fill"
-                )
-                .frame(minWidth: 62)
+        ToolbarItem {
+            Button(
+                model.isPlaying ? "Pause" : "Play",
+                systemImage: model.isPlaying ? "pause.fill" : "play.fill"
+            ) {
+                PrompterWindowController.shared.togglePlayback(model: model)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color(red: 0.12, green: 0.48, blue: 0.72))
+            .help(model.isPlaying ? "Pause the prompter" : "Play in the prompter")
             .disabled(model.wordCount == 0)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
     }
 
     private var editor: some View {
@@ -106,10 +91,13 @@ struct EditorView: View {
 
             Spacer()
 
+            WPMControl(model: model)
+
             Button("Open Prompter", systemImage: "rectangle.on.rectangle") {
                 PrompterWindowController.shared.show(model: model)
             }
             .buttonStyle(.borderedProminent)
+            .tint(TeleCueTheme.action)
             .controlSize(.large)
             .disabled(model.wordCount == 0)
         }

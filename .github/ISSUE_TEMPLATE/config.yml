@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Get help
+    url: https://github.com/repasscloud/telecue/blob/main/docs/SUPPORT.md
+    about: Answers to common questions and how to contact us
+  - name: Report a security problem
+    url: https://github.com/repasscloud/telecue/blob/main/SECURITY.md
+    about: Please report security problems privately

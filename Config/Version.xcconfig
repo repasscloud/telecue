@@ -1,0 +1,4 @@
+// The one version number for the Mac, iPhone and iPad apps.
+// Raise CURRENT_PROJECT_VERSION for every upload to App Store Connect.
+MARKETING_VERSION = 0.3.0
+CURRENT_PROJECT_VERSION = 6
