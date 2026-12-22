@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Makes the iPhone and iPad App Store pictures in docs/app-store/screenshots.
+# Makes the iPhone, iPhone Duo and iPad App Store pictures in docs/app-store/screenshots.
+# Usage: scripts/store-screenshots.sh [iphone|duo|ipad]...   (default: all)
 set -euo pipefail
 
 repo_dir=${0:A:h:h}
@@ -7,9 +8,11 @@ output="$repo_dir/docs/app-store/screenshots"
 work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
 mkdir -p "$output"
+wanted=("$@")
 
-for device in "iphone:iPhone 18 Pro Max" "ipad:iPad Pro 13-inch (M5)"; do
+for device in "iphone:iPhone 18 Pro Max" "duo:iPhone Duo" "ipad:iPad Pro 13-inch (M5)"; do
   prefix=${device%%:*}
+  (( ! ${#wanted} || ${wanted[(Ie)$prefix]} )) || continue
   name=${device#*:}
   id=$(xcrun simctl list devices available -j | plutil -convert json -o - - | /usr/bin/python3 -c '
 import json, sys
@@ -19,7 +22,7 @@ print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d
   xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
   TEST_RUNNER_TELECUE_SCREENSHOTS=1 xcodebuild test -quiet \
     -project "$repo_dir/src/ios/TeleCue.xcodeproj" -scheme TeleCue \
-    -destination "id=$id" -only-testing:TeleCueUITests/StoreScreenshotTests \
+    -destination "id=$id" -only-testing:TeleCueUITests/StoreScreenshotTests/testTakeStoreScreenshots \
     -resultBundlePath "$work/$prefix.xcresult" CODE_SIGNING_ALLOWED=NO
   xcrun simctl status_bar "$id" clear
   xcrun xcresulttool export attachments --path "$work/$prefix.xcresult" --output-path "$work/$prefix" >/dev/null
