@@ -24,10 +24,30 @@ Releases are built on a maintainer's Mac. No GitHub Actions minutes are used.
 
 ## GitHub and Homebrew
 
-1. On an up-to-date `main`, run `scripts/release.sh`. It tests, builds, signs and notarizes the Mac app, then creates a
-   draft release. To rehearse without uploading anything, run `scripts/release.sh --local`.
-2. Check the draft on GitHub and publish it. Publishing creates the version tag.
-3. In `homebrew-tap`, update the version and both checksums in `Casks/telecue.rb`, then run `./telecue-cask-test.sh`.
+On an up-to-date `main`, run:
+
+```bash
+scripts/release.sh v0.3.0
+```
+
+It creates a draft release, runs the tests, then builds, signs, notarizes and staples the Mac app for Apple silicon and
+Intel. It uploads a zip and a branded DMG for each, with `.sha256` files, and publishes the release, which creates the
+version tag. Last, it checks the public downloads and pushes the new cask to the `dev` branch of `homebrew-tap`, whose CI
+promotes it to `main`.
+
+To take it in steps:
+
+| Command | What it does |
+| --- | --- |
+| `scripts/release.sh v0.3.0 --local` | Rehearse: build and sign only, sending nothing to Apple or GitHub |
+| `scripts/release.sh v0.3.0 --draft` | Do everything up to publishing, so you can check the draft |
+| `scripts/release.sh v0.3.0 --publish` | Publish that draft unchanged, then update Homebrew |
+
+If a run fails before publishing, fix the problem and run it again: the draft is reused. If it fails after publishing,
+run it with `--publish` to finish.
+
+The cask comes from `scripts/cask.sh`, so change it there and not in `homebrew-tap`. The DMG window is drawn by
+`scripts/dmg/background.py` and laid out by `scripts/dmg/settings.py`.
 
 ## App Stores
 

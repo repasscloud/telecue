@@ -48,13 +48,15 @@ With [Homebrew](https://brew.sh), on a Mac with macOS 14 or later:
 brew install --cask repasscloud/tap/telecue
 ```
 
-Or download the zip for your Mac from the [latest release](https://github.com/repasscloud/telecue/releases/latest),
-unzip it and move TeleCue to Applications:
+Or download the disk image for your Mac from the [latest release](https://github.com/repasscloud/telecue/releases/latest),
+open it and drag TeleCue to Applications:
 
 | Your Mac | File to download |
 | --- | --- |
-| Apple silicon (M1 or later) | `TeleCue-<version>-aarch64-apple-darwin.zip` |
-| Intel | `TeleCue-<version>-x86_64-apple-darwin.zip` |
+| Apple silicon (M1 or later) | `TeleCue-<version>-aarch64-apple-darwin.dmg` |
+| Intel | `TeleCue-<version>-x86_64-apple-darwin.dmg` |
+
+The app is signed and notarized by Apple. Each file has a matching `.sha256` checksum.
 
 ## Quick start
 
