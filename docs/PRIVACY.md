@@ -1,4 +1,4 @@
-# TeleCue privacy policy
+# TeleCue Privacy Policy
 
 Last updated: 22 December 2026
 
