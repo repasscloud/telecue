@@ -62,6 +62,22 @@ final class ScriptDraftTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "# Title\n\nMore")
     }
 
+    func testDeletingAllOfAFilesTextIsStillUnsavedAfterRelaunch() throws {
+        let file = directory.appendingPathComponent("talk.txt")
+        try Data("Original".utf8).write(to: file)
+        let model = makeModel()
+        model.loadScript(from: file)
+        model.script = ""
+        model.saveDraft()
+
+        let relaunched = makeModel()
+        XCTAssertEqual(relaunched.script, "")
+        XCTAssertTrue(relaunched.hasUnsavedChanges)
+        XCTAssertTrue(relaunched.saveScript(to: try XCTUnwrap(relaunched.fileURL)))
+        XCTAssertFalse(relaunched.hasUnsavedChanges)
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "")
+    }
+
     func testClearedScriptStaysClearedAfterRelaunch() {
         let model = makeModel()
         model.script = "Old"

@@ -54,7 +54,9 @@ public final class TeleCueModel {
 
     /// True when the script holds work that isn't in a file.
     public var hasUnsavedChanges: Bool {
-        script != (savedScript ?? "")
+        // With no saved copy to compare against, an open file counts as changed even when the text is empty.
+        guard let savedScript else { return fileURL != nil || !script.isEmpty }
+        return script != savedScript
     }
 
     public var estimatedDuration: Double {
