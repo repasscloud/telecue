@@ -92,9 +92,10 @@ Photo & Video
 
 | Place in App Store Connect | Files in [`screenshots`](screenshots) |
 | --- | --- |
-| iPhone, large display | `iphone-1` to `iphone-4` |
+| iPhone with Dynamic Island (medium display), required | `iphone-medium-1` to `iphone-medium-4` |
+| iPhone with Dynamic Island (large display) | `iphone-1` to `iphone-4` |
 | iPhone Duo (outer display) | `duo-1` to `duo-4` |
-| iPad 13-inch | `ipad-1` to `ipad-4` |
+| iPad 13-inch, required | `ipad-1` to `ipad-4` |
 | Mac | `mac-1` to `mac-5` |
 
 ## App preview videos

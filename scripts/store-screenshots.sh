@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Makes the iPhone, iPhone Duo and iPad App Store pictures in docs/app-store/screenshots.
-# Usage: scripts/store-screenshots.sh [iphone|duo|ipad]...   (default: all)
+# Usage: scripts/store-screenshots.sh [iphone-medium|iphone|duo|ipad]...   (default: all)
 set -euo pipefail
 
 repo_dir=${0:A:h:h}
@@ -10,7 +10,7 @@ trap 'rm -rf "${work:?}"' EXIT
 mkdir -p "$output"
 wanted=("$@")
 
-for device in "iphone:iPhone 18 Pro Max" "duo:iPhone Duo" "ipad:iPad Pro 13-inch (M5)"; do
+for device in "iphone-medium:iPhone 17" "iphone:iPhone 18 Pro Max" "duo:iPhone Duo" "ipad:iPad Pro 13-inch (M5)"; do
   prefix=${device%%:*}
   (( ! ${#wanted} || ${wanted[(Ie)$prefix]} )) || continue
   name=${device#*:}
