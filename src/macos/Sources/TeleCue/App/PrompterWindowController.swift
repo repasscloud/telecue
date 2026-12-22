@@ -10,6 +10,7 @@ final class PrompterWindowController: NSObject, NSWindowDelegate {
     private var panel: NSPanel?
     private var keyMonitor: Any?
     private weak var model: TeleCueModel?
+    private var displayActivity: (any NSObjectProtocol)?
 
     func show(model: TeleCueModel) {
         self.model = model
@@ -23,6 +24,26 @@ final class PrompterWindowController: NSObject, NSWindowDelegate {
         installKeyMonitorIfNeeded()
         panel.orderFrontRegardless()
         panel.makeKey()
+        if displayActivity == nil {
+            // A teleprompter must never dim or sleep mid-take.
+            displayActivity = ProcessInfo.processInfo.beginActivity(
+                options: [.idleDisplaySleepDisabled, .userInitiated],
+                reason: "TeleCue prompter is open"
+            )
+        }
+    }
+
+    /// Plays from the editor too, opening the prompter first when needed.
+    func togglePlayback(model: TeleCueModel) {
+        guard panel?.isVisible != true else {
+            model.togglePlayback()
+            return
+        }
+        show(model: model)
+        // The script is measured on the panel's first layout pass.
+        DispatchQueue.main.async {
+            model.togglePlayback()
+        }
     }
 
     func togglePresentation(model: TeleCueModel) {
@@ -36,11 +57,23 @@ final class PrompterWindowController: NSObject, NSWindowDelegate {
 
     func close() {
         panel?.orderOut(nil)
+        didClose()
+    }
+
+    private func didClose() {
+        if let model, model.isPlaying {
+            model.togglePlayback()
+        }
+        if let displayActivity {
+            ProcessInfo.processInfo.endActivity(displayActivity)
+        }
+        displayActivity = nil
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         sender.saveFrame(usingName: frameName)
         sender.orderOut(nil)
+        didClose()
         return false
     }
 
@@ -69,7 +102,7 @@ final class PrompterWindowController: NSObject, NSWindowDelegate {
         panel.level = .floating
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.minSize = NSSize(width: 420, height: 150)
+        panel.minSize = NSSize(width: 480, height: 150)
         panel.delegate = self
         panel.contentViewController = NSHostingController(rootView: PrompterView(model: model))
 

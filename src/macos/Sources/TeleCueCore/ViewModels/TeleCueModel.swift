@@ -20,16 +20,24 @@ public final class TeleCueModel {
     public private(set) var wordCount = 0
 
     public private(set) var settings: TeleCueSettings
+    public private(set) var alertTitle = ""
     public private(set) var alertMessage: String?
+    /// The file the script was opened from or last saved to.
+    public private(set) var fileURL: URL?
+    private var savedScript: String?
     private var engine: PrompterEngine
     @ObservationIgnored private let settingsStore: TeleCueSettingsStore?
+    @ObservationIgnored private let draftStore: ScriptDraftStore?
+    @ObservationIgnored private var autosaveTask: Task<Void, Never>?
 
     public init(
         settings: TeleCueSettings? = nil,
-        settingsStore: TeleCueSettingsStore? = TeleCueSettingsStore()
+        settingsStore: TeleCueSettingsStore? = TeleCueSettingsStore(),
+        draftStore: ScriptDraftStore? = nil
     ) {
         let initialSettings = (settings ?? settingsStore?.load() ?? .default).normalized
         self.settingsStore = settingsStore
+        self.draftStore = draftStore
         self.settings = initialSettings
         self.engine = PrompterEngine(metrics: .init(
             wordCount: 0,
@@ -37,6 +45,16 @@ public final class TeleCueModel {
             contentHeight: 0,
             viewportHeight: 0
         ))
+        restoreDraft()
+    }
+
+    public var scriptName: String {
+        fileURL?.lastPathComponent ?? "Untitled Script"
+    }
+
+    /// True when the script holds work that isn't in a file.
+    public var hasUnsavedChanges: Bool {
+        script != (savedScript ?? "")
     }
 
     public var estimatedDuration: Double {
@@ -66,10 +84,38 @@ public final class TeleCueModel {
             let text = try ScriptFileLoader.load(from: url)
             scriptFormat = ScriptFormat(fileURL: url)
             script = text
+            fileURL = url
+            savedScript = text
             engine.restart()
         } catch {
-            alertMessage = error.localizedDescription
+            showAlert("Couldn’t open script", error)
         }
+    }
+
+    @discardableResult
+    public func saveScript(to url: URL) -> Bool {
+        do {
+            try ScriptFileLoader.save(script, to: url)
+            fileURL = url
+            savedScript = script
+            scriptFormat = ScriptFormat(fileURL: url)
+            return true
+        } catch {
+            showAlert("Couldn’t save script", error)
+            return false
+        }
+    }
+
+    /// Writes the draft now rather than waiting for the autosave delay.
+    public func saveDraft() {
+        autosaveTask?.cancel()
+        autosaveTask = nil
+        try? draftStore?.save(ScriptDraft(
+            text: script,
+            isMarkdown: scriptFormat == .markdown,
+            hasUnsavedChanges: hasUnsavedChanges,
+            fileBookmark: fileURL.flatMap(ScriptBookmark.make)
+        ))
     }
 
     public func dismissAlert() {
@@ -79,7 +125,30 @@ public final class TeleCueModel {
     public func clearScript() {
         script = ""
         scriptFormat = .plain
+        fileURL = nil
+        savedScript = nil
         engine.restart()
+    }
+
+    public func setWPM(_ wordsPerMinute: Int) {
+        adjustWPM(by: wordsPerMinute - settings.wordsPerMinute)
+    }
+
+    public func setFontSize(_ size: Double) {
+        adjustFontSize(by: size - settings.fontSize)
+    }
+
+    public func setLineSpacing(_ spacing: Double) {
+        adjustLineSpacing(by: spacing - settings.lineSpacing)
+    }
+
+    /// Restores reading settings. The prompter window style is left as it is.
+    public func resetSettings() {
+        let isBorderless = settings.borderlessPresentation
+        settings = .default
+        settings.borderlessPresentation = isBorderless
+        commitSettings()
+        refreshMetrics(at: Self.currentTimestamp)
     }
 
     public func adjustWPM(by delta: Int) {
@@ -150,6 +219,31 @@ public final class TeleCueModel {
     private func scriptDidChange() {
         wordCount = ScriptMetrics.wordCount(in: script, format: scriptFormat)
         refreshMetrics(at: Self.currentTimestamp)
+        scheduleAutosave()
+    }
+
+    private func restoreDraft() {
+        guard let draft = draftStore?.load() else { return }
+        scriptFormat = draft.isMarkdown ? .markdown : .plain
+        script = draft.text
+        fileURL = draft.fileBookmark.flatMap(ScriptBookmark.resolve)
+        // If the file is gone, this draft is the only copy, so treat it as unsaved.
+        savedScript = draft.hasUnsavedChanges || fileURL == nil ? nil : draft.text
+    }
+
+    private func scheduleAutosave() {
+        guard draftStore != nil else { return }
+        autosaveTask?.cancel()
+        autosaveTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            self?.saveDraft()
+        }
+    }
+
+    private func showAlert(_ title: String, _ error: any Error) {
+        alertTitle = title
+        alertMessage = error.localizedDescription
     }
 
     private func refreshMetrics(at timestamp: TimeInterval) {

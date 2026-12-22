@@ -7,17 +7,31 @@ and the project uses semantic versioning.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
 ### Added
 
-- A prototype iPhone and iPad app (`src/ios`) built on `TeleCueCore`. It includes a script editor that can open files from Files, a full-screen prompter with WPM-paced scrolling, the focus guide, font size and mirror controls, tap-to-show controls that fade out during playback, drag to reposition, hardware keyboard and page-turner shortcuts, and it keeps the screen awake while prompting.
-
-### Fixed
-
-- The focus guide line is now centred with an even 30-point margin. Previously it started 60 points from the left and ran off the right edge.
+- TeleCue for iPhone and iPad, including iPhone Duo. It has a script editor, a full-screen prompter with controls that fade while you read, and support for hardware keyboards and page turners. You can open scripts straight from Files.
+- Your script is saved as you type and restored when you reopen the app.
+- A line spacing control.
+- Mac: New, Save, Save As and Open Recent, opening scripts from Finder, and a Settings window.
+- Mac: the display stays awake while the prompter is open.
+- Mac: a sandboxed App Store version of the app, built from the Xcode project.
+- VoiceOver names for every button.
+- Privacy policy, support page, and guides for contributing and reporting security problems.
 
 ### Changed
 
-- The prompter engine, script model, settings, Markdown parsing, script rendering, and shared SwiftUI controls now live in a platform-neutral `TeleCueCore` library that builds for macOS 14 and iOS 17, in preparation for an iPhone and iPad app. The macOS app is now a thin shell over it; its behaviour is unchanged.
+- The Mac editor uses a standard toolbar and shows the script's name and whether it has unsaved changes.
+- Replacing a script that isn't saved in a file now asks first.
+- Closing the Mac prompter pauses playback.
+- Releases are signed with a Developer ID and notarized by Apple, and are now built locally instead of on GitHub Actions.
+- The prompter engine, Markdown handling and shared controls moved to a `TeleCueCore` library used by every app.
+
+### Fixed
+
+- The focus guide line is centred. It used to start too far right and run off the edge.
+- TeleCue Help opens the support page instead of a placeholder address.
 
 ## [0.2.0] - 2026-09-23
 
@@ -56,6 +70,8 @@ and the project uses semantic versioning.
 
 - Copyright line break in the About panel now renders on two lines instead of collapsing to one.
 
+[Unreleased]: https://github.com/repasscloud/telecue/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/repasscloud/telecue/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/repasscloud/telecue/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/repasscloud/telecue/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/repasscloud/telecue/releases/tag/v0.1.0

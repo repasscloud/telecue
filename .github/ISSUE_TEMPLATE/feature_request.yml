@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement to TeleCue
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Tell us about the situation, not just the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: dropdown
+    id: device
+    attributes:
+      label: Which devices?
+      multiple: true
+      options: [Mac, iPhone, iPad]

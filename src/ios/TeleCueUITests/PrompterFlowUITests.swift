@@ -7,18 +7,13 @@ final class PrompterFlowUITests: XCTestCase {
     }
 
     func testWriteAScriptAndRunThePrompter() throws {
-        let app = XCUIApplication()
-        app.launch()
-
+        let app = launch(resettingDraft: true)
         let editor = app.textViews["Script editor"]
         XCTAssertTrue(editor.waitForExistence(timeout: 10))
         let startButton = app.buttons["Start Prompter"]
         XCTAssertFalse(startButton.isEnabled, "An empty script cannot be prompted")
 
-        if app.buttons["Clear"].isEnabled {
-            app.buttons["Clear"].tap()
-        }
-        editor.tap()
+        focus(editor)
         let lines = (1...24).map { "Line \($0): read this sentence clearly to the camera lens." }
         editor.typeText(lines.joined(separator: "\n"))
         attachScreenshot(of: app, named: "1-editor")
@@ -58,6 +53,83 @@ final class PrompterFlowUITests: XCTestCase {
 
         app.buttons["Close prompter"].tap()
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
+    }
+
+    func testScriptSurvivesRelaunchAndClearAsksFirst() throws {
+        var app = launch(resettingDraft: true)
+        var editor = app.textViews["Script editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        focus(editor)
+        editor.typeText("Keep this script")
+        XCUIDevice.shared.press(.home)
+        app.terminate()
+
+        app = launch(resettingDraft: false)
+        editor = app.textViews["Script editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertEqual(editor.value as? String, "Keep this script")
+
+        app.buttons["Clear"].tap()
+        let confirm = app.buttons["Clear Script"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        attachScreenshot(of: app, named: "clear-confirmation")
+        XCTAssertEqual(editor.value as? String, "Keep this script")
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["Paste or write your script here"].waitForExistence(timeout: 5))
+    }
+
+    func testTextOptionsAndRotationKeepPlaying() throws {
+        let app = launch(resettingDraft: true)
+        let editor = app.textViews["Script editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        focus(editor)
+        editor.typeText(String(repeating: "Read this to the lens. ", count: 40))
+        app.buttons["Start Prompter"].tap()
+
+        app.buttons["Text options"].tap()
+        let spacing = app.steppers.element(boundBy: 1)
+        XCTAssertTrue(spacing.waitForExistence(timeout: 5))
+        attachScreenshot(of: app, named: "text-options")
+        spacing.buttons.element(boundBy: 1).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
+
+        app.buttons["Play"].tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        sleep(2)
+        attachScreenshot(of: app, named: "landscape-playing")
+        // Let the controls fade first, so the tap always brings them back.
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["Pause"])
+        waitForExpectations(timeout: 6)
+        app.textViews["Prompter script"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 3), "Rotating must not stop playback")
+    }
+
+    func testControlsStayReachableAtTheLargestTextSize() throws {
+        let app = launch(resettingDraft: true, extraArguments: [
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ])
+        let editor = app.textViews["Script editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        focus(editor)
+        editor.typeText("Big text")
+        app.buttons["Finish editing"].tap()
+        attachScreenshot(of: app, named: "largest-text")
+        XCTAssertTrue(app.buttons["Increase pace"].isHittable)
+        XCTAssertTrue(app.buttons["Start Prompter"].isHittable)
+        XCTAssertTrue(app.frame.contains(app.buttons["Start Prompter"].frame))
+    }
+
+    /// `editor.tap()` picks a point that misses the text on iPhone Duo, so tap a set position.
+    private func focus(_ editor: XCUIElement) {
+        editor.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+    }
+
+    private func launch(resettingDraft: Bool, extraArguments: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = (resettingDraft ? ["-TeleCueResetDraft"] : []) + extraArguments
+        app.launch()
+        return app
     }
 
     private func attachScreenshot(of app: XCUIApplication, named name: String) {

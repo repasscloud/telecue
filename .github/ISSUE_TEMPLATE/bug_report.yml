@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in TeleCue isn't working as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Please leave private script text out, as issues are public.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a script
+        2. Press play
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Mac, iPhone, iPad]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: TeleCue and system versions
+      placeholder: TeleCue 0.3.0 on macOS 27.2
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
